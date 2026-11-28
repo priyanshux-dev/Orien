@@ -245,7 +245,7 @@ export default function SplitView({
         {original.source !== "loading" && hasChanges && (
           <div className="grid grid-cols-2">
 
-            {items.map((item) => {
+            {items.map((item: { kind: "row"; index: number } | { kind: "gap"; count: number; key: string }) => {
               if (item.kind === "gap") {
                 return (
                   <div

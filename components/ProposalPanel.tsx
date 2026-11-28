@@ -100,7 +100,7 @@ function buildDraftMarkdownBundle(draft: {
 }): string {
   const filesHeader =
     draft.files && draft.files.length > 0
-      ? `**Target Files:** ${draft.files.map((f) => `\`${f}\``).join(", ")}\n\n`
+      ? `**Target Files:** ${draft.files.map((f: string) => `\`${f}\``).join(", ")}\n\n`
       : "";
 
   return (
@@ -316,7 +316,7 @@ export default function ProposalPanel({
     if (!proposal) return "";
     return (
       proposal.changes
-        .map((change) => {
+        .map((change: ProposedChange) => {
           const origLines = (change.original_code || "")
             .replace(/\r\n/g, "\n")
             .split("\n");
@@ -330,10 +330,10 @@ export default function ProposalPanel({
             `@@ -1,${origLines.length} +1,${propLines.length} @@`;
 
           const removed = change.original_code
-            ? origLines.map((l) => `-${l}`).join("\n")
+            ? origLines.map((l: string) => `-${l}`).join("\n")
             : "";
           const added = change.proposed_code
-            ? propLines.map((l) => `+${l}`).join("\n")
+            ? propLines.map((l: string) => `+${l}`).join("\n")
             : "";
 
           return [header, removed, added].filter(Boolean).join("\n");
@@ -494,7 +494,7 @@ export default function ProposalPanel({
         headers: getOrienHeaders(),
         body: JSON.stringify({
           project_root: localRepoPath.trim(),
-          target_files: proposal.changes.map((c) => c.file),
+          target_files: proposal.changes.map((c: ProposedChange) => c.file),
           run_ruff: true,
           run_pytest: true,
           custom_pytest_target: customTestTarget.trim(),
@@ -531,7 +531,7 @@ export default function ProposalPanel({
     }
 
     const previousSummary = proposal.changes
-      .map((c) => `- ${c.file}: ${c.reason}`)
+      .map((c: ProposedChange) => `- ${c.file}: ${c.reason}`)
       .join("\n");
 
     const failureReport =
@@ -542,7 +542,7 @@ export default function ProposalPanel({
 
     const pathsToEnsureInContext = Array.from(
       new Set([
-        ...proposal.changes.map((c) => c.file),
+        ...proposal.changes.map((c: ProposedChange) => c.file),
         ...checkResult.discovered_tests,
       ])
     );
@@ -610,7 +610,7 @@ export default function ProposalPanel({
     setDraftBlockedReason("");
     setDraftError("");
     setSavedNotice("");
-    setSelectedDraftIndices(proposal.changes.map((_, idx) => idx));
+    setSelectedDraftIndices(proposal.changes.map((_, idx: number) => idx));
   }
 
   function handleReferenceImageFile(file: File | null) {
@@ -628,7 +628,7 @@ export default function ProposalPanel({
     if (!proposal || selectedDraftIndices.length === 0) return;
 
     const chosenChanges = selectedDraftIndices
-      .map((idx) => proposal.changes[idx])
+      .map((idx: number) => proposal.changes[idx])
       .filter(Boolean);
 
     if (chosenChanges.length === 0) return;
@@ -637,7 +637,7 @@ export default function ProposalPanel({
       chosenChanges.length === proposal.changes.length
         ? proposal.summary
         : chosenChanges
-            .map((c) => `${c.file}: ${c.reason || proposal.summary}`)
+            .map((c: ProposedChange) => `${c.file}: ${c.reason || proposal.summary}`)
             .join(" | ");
 
     setIsDraftingIssue(true);
@@ -653,7 +653,7 @@ export default function ProposalPanel({
         body: JSON.stringify({
           proposal_summary: focusedSummary,
           changes: chosenChanges,
-          chat_history: chatMessages.map((m) => ({
+          chat_history: chatMessages.map((m: ProposalChatMessage) => ({
             role: m.role,
             content: m.content,
           })),
@@ -680,7 +680,7 @@ export default function ProposalPanel({
         issueTitle: data.issue_title,
         issueMarkdown: data.issue_markdown,
         prMarkdown: data.pr_markdown,
-        files: chosenChanges.map((c) => c.file),
+        files: chosenChanges.map((c: ProposedChange) => c.file),
       });
     } catch (err) {
       setDraftError(
@@ -1037,7 +1037,7 @@ export default function ProposalPanel({
               {showSplit && (
                 <>
                   <div className="flex items-center gap-2 overflow-x-auto">
-                    {proposal.changes.map((change, index) => {
+                    {proposal.changes.map((change: ProposedChange, index: number) => {
                       const name = change.file.split("/").pop() || change.file;
                       const isApplied = appliedIndices.includes(index);
 
@@ -1077,7 +1077,7 @@ export default function ProposalPanel({
               )}
 
               {!showSplit &&
-                proposal.changes.map((change, index) => {
+                proposal.changes.map((change: ProposedChange, index: number) => {
                   const shortName = change.file.split("/").pop() || change.file;
                   const isApplied = appliedIndices.includes(index);
 
@@ -1162,7 +1162,7 @@ export default function ProposalPanel({
                   type="button"
                   onClick={() =>
                     setSelectedApplyIndices(
-                      proposal.changes.map((_, idx) => idx)
+                      proposal.changes.map((_, idx: number) => idx)
                     )
                   }
                   className="font-mono text-emerald-400 hover:text-emerald-300"
@@ -1172,7 +1172,7 @@ export default function ProposalPanel({
               </div>
 
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {proposal.changes.map((change, idx) => {
+                {proposal.changes.map((change: ProposedChange, idx: number) => {
                   const isChecked = selectedApplyIndices.includes(idx);
                   const alreadyApplied = appliedIndices.includes(idx);
                   return (
@@ -1328,7 +1328,7 @@ export default function ProposalPanel({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {savedDrafts.map((item) => (
+                    {savedDrafts.map((item: SavedGitHubDraft) => (
                       <div
                         key={item.id}
                         className="rounded-xl border border-white/10 bg-white/[0.025] p-4 space-y-3"
@@ -1425,7 +1425,7 @@ export default function ProposalPanel({
                     </div>
 
                     <div className="space-y-2">
-                      {proposal.changes.map((change, idx) => {
+                      {proposal.changes.map((change: ProposedChange, idx: number) => {
                         const isChecked = selectedDraftIndices.includes(idx);
                         return (
                           <label

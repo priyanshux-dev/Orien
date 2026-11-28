@@ -79,6 +79,19 @@ export default function FileExplorer({
 
       const isDisabled = status !== "ok" || exceedsGateway;
 
+      const disabledTooltip =
+        status === "binary"
+          ? "Binary file excluded"
+          : status === "empty"
+          ? "Empty file"
+          : status === "ignored"
+          ? "Excluded for safety or unsupported file type"
+          : status === "too_large"
+          ? "File is too large for AI context"
+          : exceedsGateway
+          ? `Adding this (~${fileTokens.toLocaleString()} tokens) exceeds the 115k gateway safety limit`
+          : `Include in AI context (~${fileTokens.toLocaleString()} tokens)`;
+
       return (
         <div key={node.path}>
           <div
@@ -91,15 +104,7 @@ export default function FileExplorer({
                   type="checkbox"
                   checked={checked}
                   disabled={isDisabled}
-                  title={
-                    status === "ignored"
-                      ? "Excluded for safety or unsupported file type"
-                      : status === "too_large"
-                      ? "File is too large for AI context"
-                      : exceedsGateway
-                      ? `Adding this (~${fileTokens.toLocaleString()} tokens) exceeds the 115k gateway safety limit`
-                      : `Include in AI context (~${fileTokens.toLocaleString()} tokens)`
-                  }
+                  title={disabledTooltip}
                   onChange={() => onToggleContext(file)}
                   className="accent-blue-500 disabled:opacity-40"
                 />

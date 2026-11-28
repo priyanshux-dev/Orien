@@ -79,7 +79,7 @@ export default function ProposalCard({ change }: { change: ProposedChange }) {
 
       {/* Diff */}
       <pre className="text-xs overflow-auto max-h-96 border-t border-white/10 py-2">
-        {lines.map((line, index) => (
+        {lines.map((line: DiffLine, index: number) => (
           <div
             key={index}
             className={

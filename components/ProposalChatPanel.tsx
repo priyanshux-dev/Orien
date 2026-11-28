@@ -61,7 +61,7 @@ function FormattedMessageBody({ content }: { content: string }) {
 
   return (
     <div className="space-y-2 text-xs leading-relaxed text-zinc-200">
-      {blocks.map((block, blockIdx) => {
+      {blocks.map((block: string, blockIdx: number) => {
         if (block.startsWith("```") && block.endsWith("```")) {
           const lines = block.slice(3, -3).split("\n");
           const firstLine = lines[0]?.trim() || "";
@@ -81,7 +81,7 @@ function FormattedMessageBody({ content }: { content: string }) {
         const lines = block.split("\n");
         return (
           <div key={blockIdx} className="space-y-1.5">
-            {lines.map((rawLine, lineIdx) => {
+            {lines.map((rawLine: string, lineIdx: number) => {
               const line = rawLine.trim();
               if (!line) return null;
 

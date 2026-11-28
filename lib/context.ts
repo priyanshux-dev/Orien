@@ -13,6 +13,8 @@ export const ENGINE_CONFIG: Record<
     maxTokens: number;
     maxChars: number;
     reasoningEffort: "low" | "medium" | "high";
+    greenLimit: number;
+    providerLabel: string;
   }
 > = {
   carbon: {
@@ -22,6 +24,8 @@ export const ENGINE_CONFIG: Record<
     maxTokens: 6000,
     maxChars: 22000,
     reasoningEffort: "medium",
+    greenLimit: 4500,
+    providerLabel: "CoArena · DeepSeek V4.1 Flash",
   },
   horizon: {
     label: "Orien Horizon",
@@ -30,6 +34,8 @@ export const ENGINE_CONFIG: Record<
     maxTokens: 30000,
     maxChars: 115000,
     reasoningEffort: "medium",
+    greenLimit: 18000,
+    providerLabel: "Google AI Studio · Gemini 4 Hydrogen",
   },
 };
 
@@ -83,12 +89,15 @@ export function formatCompactTokens(tokens: number): string {
   return (tokens / 1000).toFixed(1).replace(/\.0$/, "") + "k";
 }
 
-export function getContextStatus(file: File): "ok" | "binary" | "empty" {
+export function getContextStatus(file: File): "ok" | "binary" | "empty" | "ignored" | "too_large" {
   if (file.size === 0) return "empty";
   const lower = file.name.toLowerCase();
   const dotIdx = lower.lastIndexOf(".");
   if (dotIdx !== -1 && BINARY_EXTENSIONS.has(lower.slice(dotIdx))) {
     return "binary";
+  }
+  if (file.size > MAX_FILE_CHARS) {
+    return "too_large";
   }
   return "ok";
 }
