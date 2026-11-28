@@ -17,7 +17,6 @@ RUN npm ci
 COPY app ./app
 COPY components ./components
 COPY lib ./lib
-COPY public ./public 2>/dev/null || true
 
 # Build Next.js with standalone output
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -47,6 +46,7 @@ WORKDIR /app
 # Install system dependencies for runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy Python dependencies from builder
@@ -59,7 +59,6 @@ COPY backend ./backend
 # Copy Next.js standalone build
 COPY --from=frontend-builder /app/.next/standalone ./
 COPY --from=frontend-builder /app/.next/static ./.next/static
-COPY --from=frontend-builder /app/public ./public 2>/dev/null || true
 
 # Create a startup script
 RUN cat > /app/start.sh << 'EOF'
