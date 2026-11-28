@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: orien-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_MAX_OUTPUT_TOKENS
+        sync: false
+      - key: AI_REASONING_EFFORT
+        sync: false
+      - key: CARBON_AI_API_KEY
+        sync: false
+      - key: CARBON_AI_BASE_URL
+        sync: false
+      - key: CARBON_AI_MODEL
+        sync: false
+      - key: CARBON_MAX_OUTPUT_TOKENS
+        sync: false
+      - key: CARBON_REASONING_EFFORT
+        sync: false
+      - key: HORIZON_AI_API_KEY
+        sync: false
+      - key: HORIZON_AI_BASE_URL
+        sync: false
+      - key: HORIZON_AI_MODEL
+        sync: false
+      - key: HORIZON_MAX_OUTPUT_TOKENS
+        sync: false
+      - key: HORIZON_REASONING_EFFORT
+        sync: false
+      - key: OWNER_PASSCODE
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://orien-lilac.vercel.app"
